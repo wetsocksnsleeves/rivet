@@ -33,6 +33,27 @@ links alone miss:
   automatically.
 - When the watcher starts, it reconciles changes made while it was stopped.
 
+## rivet compared with GNU Stow
+
+| | GNU Stow | rivet |
+|---|---|---|
+| What gets linked | A whole directory when it can, individual files when it can't | Individual files, always |
+| An app creates a new file in the target | Tracked only if the file's directory is itself a link | The watcher moves it into the set and links it |
+| An app saves by renaming a temp file over a link | The link is replaced by a real file, and the next `stow` reports a conflict | The watcher copies the new contents into the set and restores the link |
+| Files added by `git pull` | Run `stow -R` again | Linked automatically |
+| A link is deleted in the target | The file stays in the package | The file is deleted from the set |
+| A file already exists at a target path | Stops with a conflict. `--adopt` moves the file into the package | Stops with a conflict. `--adopt`, `--force` or `--skip` resolve it. A file with identical contents is replaced with a link |
+| Removing a package | `stow -D` deletes the links | `rivet unlink` replaces each link with a copy of its file |
+| Ignoring files | `.stow-local-ignore`, Perl regular expressions | `exclude` in `rivet.yaml`, globs |
+| Where files go | The parent of the stow directory, or `-t <dir>` on each run | `dest` in each set's `rivet.yaml` |
+| Background process | None | A launchd agent or systemd user service |
+| State outside the repo | None | `~/.local/state/rivet/state.yaml` |
+| Runs on | Anywhere Perl runs | macOS and Linux |
+| Distributed as | A Perl script | One Go binary |
+
+Stow is the smaller tool: it has no background process and keeps no state.
+Choose it when your dotfiles only change when you edit them. Choose rivet
+when apps write into the directories you track.
 
 # Installation
 
@@ -177,3 +198,7 @@ place and `status` lists it as claimed by both.
 rivet keeps per-machine state in `~/.local/state/rivet/state.yaml`, outside
 the repo. It records which sets are linked on that machine, so each machine
 can link a different subset.
+
+# License
+
+MIT. See [LICENSE](LICENSE).
